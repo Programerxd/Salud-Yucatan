@@ -1,0 +1,88 @@
+---
+// src/pages/categoria/[slug].astro
+import Layout from '../../layouts/Layout.astro';
+import { supabase } from '../../db/supabase';
+import type { Profile } from '../../types/database';
+
+// 1. GENERAR RUTAS ESTÁTICAS
+export async function getStaticPaths() {
+  const { data } = await supabase.from('profiles').select('category');
+  
+  // Truco de JavaScript para obtener únicos: Set
+  // Mapeamos solo el nombre de la categoría
+  const allCategories = data?.map(d => d.category) || [];
+  const uniqueCategories = [...new Set(allCategories)];
+
+  return uniqueCategories.map((cat) => ({
+    params: { slug: cat.toLowerCase() }, // La URL será en minúsculas (ej: /categoria/dentista)
+    props: { categoryName: cat },        // Pasamos el nombre real (ej: "Dentista") para buscar en la BD
+  }));
+}
+
+// 2. LÓGICA DE LA PÁGINA
+const { categoryName } = Astro.props;
+
+// Consultar doctores SOLO de esta categoría
+const { data, error } = await supabase
+  .from('profiles')
+  .select('*')
+  .eq('category', categoryName);
+
+const doctors = (data as Profile[]) || [];
+---
+
+<Layout title={`Los mejores ${categoryName}s en Yucatán`}>
+    
+    <div class="bg-teal-50 border-b border-teal-100 py-12 mb-8">
+        <div class="text-center max-w-4xl mx-auto px-4">
+            <p class="text-primary font-bold tracking-wide uppercase text-sm mb-2">Explorando Categoría</p>
+            <h1 class="text-4xl font-extrabold text-slate-900 mb-4">
+                {categoryName}s en Yucatán
+            </h1>
+            <p class="text-slate-600 text-lg">
+                Encontramos <strong class="text-primary">{doctors.length}</strong> especialistas verificados listos para atenderte.
+            </p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {doctors.map((doc) => (
+            <article class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-shadow duration-300">
+                
+                <div class="h-32 bg-slate-100 w-full relative">
+                   {doc.image_url ? (
+                        <img src={doc.image_url} alt={doc.name} class="w-full h-full object-cover"/>
+                   ) : (
+                        <div class="w-full h-full flex items-center justify-center text-slate-400 text-4xl">👨‍⚕️</div>
+                   )}
+                </div>
+
+                <div class="p-5">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="bg-slate-100 text-slate-600 text-xs font-bold px-2 py-1 rounded-full uppercase">
+                            {doc.category}
+                        </span>
+                        {doc.is_verified && (
+                            <span class="text-blue-500 text-xs" title="Verificado">✓</span>
+                        )}
+                    </div>
+
+                    <h2 class="text-xl font-bold text-slate-800 mb-1">{doc.name}</h2>
+                    <p class="text-sm text-slate-500 mb-4">📍 {doc.city}</p>
+                    
+                    <a href={`/doctor/${doc.slug}`} class="block w-full text-center bg-white border border-primary text-primary font-medium py-2 rounded-lg hover:bg-teal-50 transition-colors">
+                        Ver Perfil
+                    </a>
+                </div>
+            </article>
+        ))}
+    </div>
+
+    {doctors.length === 0 && (
+        <div class="text-center py-20">
+            <p class="text-xl text-slate-500">No hay doctores en esta categoría aún.</p>
+            <a href="/" class="text-primary hover:underline mt-4 block">Volver al inicio</a>
+        </div>
+    )}
+
+</Layout>

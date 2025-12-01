@@ -1,0 +1,23 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AdminDashboard from '../../components/AdminDashboard';
+---
+
+<Layout title="Admin | Salud Yucatán">
+    
+    <AdminDashboard client:only="react" />
+
+</Layout>
+
+<script>
+    import { supabase } from '../../db/supabase';
+    
+    // Protección básica de ruta
+    async function checkSession() {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) {
+            window.location.href = "/login";
+        }
+    }
+    checkSession();
+</script>

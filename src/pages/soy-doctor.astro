@@ -1,0 +1,45 @@
+---
+import Layout from '../layouts/Layout.astro';
+import DoctorForm from '../components/DoctorForm';
+---
+
+<Layout title="Únete a Salud Yucatán | Soy Doctor">
+    <div class="max-w-4xl mx-auto">
+        
+        <div class="text-center mb-12">
+            <span class="text-primary font-bold tracking-wide uppercase text-sm">Para Especialistas</span>
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 mt-2 mb-6">
+                Consigue más pacientes en <span class="text-primary">Yucatán</span>
+            </h1>
+            <p class="text-xl text-slate-600 max-w-2xl mx-auto">
+                Únete al directorio médico digital de mayor crecimiento. 
+                <span class="font-bold text-slate-800">Cero comisiones por cita.</span> Solo visibilidad real.
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8 mb-16">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 text-center">
+                <div class="text-4xl mb-4">🚀</div>
+                <h3 class="font-bold text-lg mb-2">Posicionamiento SEO</h3>
+                <p class="text-slate-600 text-sm">Aparece en Google cuando la gente busque tu especialidad en tu ciudad.</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 text-center">
+                <div class="text-4xl mb-4">📱</div>
+                <h3 class="font-bold text-lg mb-2">Contacto Directo</h3>
+                <p class="text-slate-600 text-sm">Los pacientes te contactan directo a tu WhatsApp. Sin intermediarios.</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 text-center">
+                <div class="text-4xl mb-4">✅</div>
+                <h3 class="font-bold text-lg mb-2">Perfil Verificado</h3>
+                <p class="text-slate-600 text-sm">Genera confianza inmediata mostrando tu insignia de verificación.</p>
+            </div>
+        </div>
+
+        <div class="bg-white p-8 md:p-10 rounded-2xl shadow-lg border border-slate-200">
+            <h2 class="text-2xl font-bold text-slate-900 mb-6 text-center">Registra tu Consultorio</h2>
+            
+            <DoctorForm client:load />
+            
+        </div>
+    </div>
+</Layout>

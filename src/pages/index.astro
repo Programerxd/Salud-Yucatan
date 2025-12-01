@@ -1,16 +1,46 @@
 ---
+import Layout from '../layouts/Layout.astro';
+import { supabase } from '../db/supabase';
+import type { Profile } from '../types/database';
+import DoctorSearch from '../components/DoctorSearch'; // <--- Importamos el componente
 
+// Obtenemos los datos en el servidor (Backend)
+const { data, error } = await supabase
+  .from('profiles')
+  .select('*');
+
+// Aseguramos que sea un array (si es null, pasamos array vacío)
+const doctors = (data as Profile[]) || [];
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout title="Inicio | Salud Yucatán">
+    
+    <section class="text-center mb-12 py-10">
+        <h1 class="text-4xl md:text-5xl font-bold text-slate-900 mb-4">
+            Encuentra a tu especialista en <span class="text-primary">Yucatán</span>
+        </h1>
+        <p class="text-slate-600 text-lg max-w-2xl mx-auto">
+            Directorio verificado de doctores, dentistas y bienestar.
+        </p>
+		<div class="flex flex-wrap justify-center gap-3 mt-6">
+          <a href="/categoria/dentista" class="px-4 py-2 bg-white border border-slate-200 rounded-full text-sm font-medium text-slate-600 hover:border-primary hover:text-primary transition-colors">
+         🦷 Dentistas
+         </a>
+         <a href="/categoria/nutriologa" class="px-4 py-2 bg-white border border-slate-200 rounded-full text-sm font-medium text-slate-600 hover:border-primary hover:text-primary transition-colors">
+         🥗 Nutriólogos
+         </a>
+         <a href="/categoria/cardiologo" class="px-4 py-2 bg-white border border-slate-200 rounded-full text-sm font-medium text-slate-600 hover:border-primary hover:text-primary transition-colors">
+         ❤️ Cardiólogos
+         </a>
+         </div>
+    </section>
+
+    {error && (
+        <div class="bg-red-100 text-red-700 p-4 rounded mb-6 text-center">
+            Error de conexión: {error.message}
+        </div>
+    )}
+
+    <DoctorSearch client:load initialDoctors={doctors} />
+
+</Layout>

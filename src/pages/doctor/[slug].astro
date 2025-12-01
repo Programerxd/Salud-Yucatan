@@ -1,0 +1,128 @@
+---
+// src/pages/doctor/[slug].astro
+import Layout from '../../layouts/Layout.astro';
+import { supabase } from '../../db/supabase';
+import type { Profile } from '../../types/database';
+
+// 1. GENERACIÓN ESTÁTICA (SSG)
+// Astro necesita saber QUÉ páginas crear antes de subir la web.
+// Consultamos TODOS los slugs de la base de datos.
+export async function getStaticPaths() {
+  const { data } = await supabase.from('profiles').select('slug');
+  
+  return data?.map((entry) => ({
+    params: { slug: entry.slug },
+  })) || [];
+}
+
+// 2. OBTENER DATOS DEL DOCTOR ACTUAL
+const { slug } = Astro.params;
+
+const { data, error } = await supabase
+  .from('profiles')
+  .select('*')
+  .eq('slug', slug)
+  .single(); // .single() nos devuelve un objeto, no un array
+
+const doctor = data as Profile;
+
+// Si no hay doctor (por si acaso), redirigir al 404
+if (!doctor) {
+  return Astro.redirect('/404');
+}
+---
+
+<Layout title={`${doctor.name} - ${doctor.category} en ${doctor.city}`}>
+    
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-8">
+        <div class="h-32 bg-gradient-to-r from-primary to-teal-800"></div>
+        
+        <div class="px-6 pb-6">
+            <div class="flex flex-col md:flex-row items-start gap-6 -mt-12">
+                <div class="w-32 h-32 rounded-full border-4 border-white bg-slate-100 shadow-md overflow-hidden flex-shrink-0">
+                    {doctor.image_url 
+                        ? <img src={doctor.image_url} alt={doctor.name} class="w-full h-full object-cover" />
+                        : <div class="w-full h-full flex items-center justify-center text-4xl">👨‍⚕️</div>
+                    }
+                </div>
+
+                <div class="flex-grow pt-2 md:pt-12">
+                    <div class="flex flex-wrap justify-between items-start gap-4">
+                        <div>
+                            <h1 class="text-3xl font-bold text-slate-900">{doctor.name}</h1>
+                            <p class="text-lg text-slate-600 flex items-center gap-2 mt-1">
+                                <span class="bg-teal-50 text-primary px-2 py-0.5 rounded text-sm font-bold uppercase">{doctor.category}</span>
+                                <span>en {doctor.city}, Yucatán</span>
+                            </p>
+                        </div>
+                        
+                        <a href={`https://wa.me/${doctor.phone}`} target="_blank" class="hidden md:inline-flex items-center justify-center px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-bold rounded-lg transition-colors shadow-sm gap-2">
+                            <span>Agenda por WhatsApp</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle"><path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"/></svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <div class="lg:col-span-2 space-y-8">
+            
+            <section class="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-900 mb-4">Sobre el especialista</h2>
+                <div class="prose text-slate-600 leading-relaxed whitespace-pre-line">
+                    {doctor.description || "No hay descripción disponible para este perfil."}
+                </div>
+            </section>
+
+            <section class="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
+                <h2 class="text-xl font-bold text-slate-900 mb-4">Instalaciones</h2>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <div class="aspect-square bg-slate-100 rounded-lg"></div>
+                    <div class="aspect-square bg-slate-100 rounded-lg"></div>
+                    <div class="aspect-square bg-slate-100 rounded-lg"></div>
+                </div>
+            </section>
+        </div>
+
+        <aside class="space-y-6">
+            
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 lg:sticky lg:top-24">
+                <h3 class="font-bold text-slate-900 mb-4 text-lg">Información de Contacto</h3>
+                
+                <ul class="space-y-4">
+                    <li class="flex items-start gap-3">
+                        <div class="mt-1 text-primary">📍</div>
+                        <div>
+                            <span class="block font-medium text-slate-900">Ubicación</span>
+                            <span class="text-slate-600 text-sm">{doctor.city}, Yucatán</span>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3">
+                         <div class="mt-1 text-primary">📞</div>
+                        <div>
+                            <span class="block font-medium text-slate-900">Teléfono</span>
+                            <span class="text-slate-600 text-sm">{doctor.phone}</span>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-3">
+                         <div class="mt-1 text-primary">✅</div>
+                        <div>
+                            <span class="block font-medium text-slate-900">Verificación</span>
+                            <span class="text-green-600 text-sm font-medium">Cédula Verificada</span>
+                        </div>
+                    </li>
+                </ul>
+
+                <hr class="my-6 border-slate-100"/>
+
+                <a href={`https://wa.me/${doctor.phone}`} target="_blank" class="w-full flex items-center justify-center px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-bold rounded-lg transition-colors shadow-md gap-2">
+                    WhatsApp Directo
+                </a>
+            </div>
+        </aside>
+    </div>
+
+</Layout>
