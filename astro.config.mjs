@@ -1,12 +1,17 @@
-// astro.config.mjs
 import { defineConfig } from 'astro/config';
-import tailwind from '@astrojs/tailwind'; // Usamos la integración oficial
+import tailwind from '@astrojs/tailwind';
 import react from '@astrojs/react';
+import vercel from '@astrojs/vercel/static'; // Importamos el adaptador
 
-// https://astro.build/config
 export default defineConfig({
+  // Agregamos el adaptador aquí. 
+  // Usamos 'static' porque tu sitio genera páginas estáticas (SSG).
+  adapter: vercel({
+    webAnalytics: { enabled: true } // Bonus: Analytics gratis de Vercel
+  }),
   integrations: [
-    tailwind(), // Aquí activamos Tailwind modo estándar
+    tailwind(), 
     react()
   ],
+  output: 'static', // Aseguramos que sea salida estática
 });
